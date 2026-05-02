@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.digitalfeonix.easyapothcompat.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "easyapothcompat.refmap.json",
+  "mixins": [
+    "ApothEnchantTileMixin",
+    "ApothMenuItemStayMixin",
+    "ApothMenuRerollMixin",
+    "BlockEntityUpdateMixin"
+  ],
+  "client": [
+    "client.ApothEnchantRenderMixin",
+    "client.ApothEnchantScreenMixin",
+    "client.ApothEnchantTableRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
