@@ -1,88 +1,68 @@
 plugins {
-    id 'eclipse'
-    id 'idea'
-    id 'maven-publish'
-    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
-    id 'org.spongepowered.mixin' version '0.7.+'
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = '1.0.0'
-group = 'com.digitalfeonix.easyapothcompat'
+version = project.mod_version
+group = project.mod_group
+base.archivesName = project.mod_id
 
-base {
-    archivesName = 'easyapothcompat'
-}
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
-
-mixin {
-    add sourceSets.main, "easyapothcompat.refmap.json"
-    config "easyapothcompat.mixins.json"
-}
-
-minecraft {
-    mappings channel: 'official', version: '1.20.1'
-
-    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
-
-    runs {
-        client {
-            workingDirectory project.file('run')
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
-            mods {
-                easyapothcompat {
-                    source sourceSets.main
-                }
-            }
-        }
-        server {
-            workingDirectory project.file('run')
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
-            mods {
-                easyapothcompat {
-                    source sourceSets.main
-                }
-            }
-        }
+repositories {
+    mavenCentral()
+    maven {
+        name = 'Shadows of Fire'
+        url = 'https://maven.shadowsoffire.dev/releases'
+    }
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com'
+    }
+    maven {
+        name = 'CurseMaven'
+        url = 'https://www.cursemaven.com'
+        content { includeGroup 'curse.maven' }
     }
 }
 
-repositories {
-    maven { url = 'https://maven.minecraftforge.net/' }
-    maven { url = 'https://repo.spongepowered.org/maven' }
-    mavenCentral()
-    flatDir { dirs 'libs' }
+neoForge {
+    version = project.neoforge_version
+
+    runs {
+        client { client() }
+        server { server() }
+    }
+
+    mods {
+        "${project.mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
 }
 
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.20.1-47.4.0'
-
-    compileOnly fileTree(dir: 'libs', include: ['*.jar'])
-
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    // Compat target: provides the enchanting table classes the mixins hook into.
+    compileOnly "dev.shadowsoffire:ApothicEnchanting:${project.apothic_enchanting_version}"
+    compileOnly "dev.shadowsoffire:Placebo:${project.placebo_version}"
+    // Easy Magic is intentionally NOT a compile dependency: this mod only checks whether it is
+    // loaded (ModList.isLoaded) and writes into the easymagic-namespaced block tag; it never
+    // references an Easy Magic class.
 }
 
-jar {
-    exclude 'dev/shadowsoffire/**'
-
-    manifest {
-        attributes([
-            "Specification-Title": "easyapothcompat",
-            "Specification-Vendor": "DigitalFeonix",
-            "Specification-Version": "1",
-            "Implementation-Title": project.name,
-            "Implementation-Version": project.jar.archiveVersion,
-            "Implementation-Vendor": "DigitalFeonix",
-            "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
-            "MixinConfigs": "easyapothcompat.mixins.json"
-        ])
+tasks.named('processResources', ProcessResources).configure {
+    var replacements = [
+        mod_id        : project.mod_id,
+        mod_version   : project.mod_version,
+        minecraft_version: project.minecraft_version,
+        neoforge_version : project.neoforge_version,
+    ]
+    inputs.properties replacements
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand replacements
     }
 }
 
-jar.finalizedBy('reobfJar')
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

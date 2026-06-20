@@ -13,20 +13,21 @@ build/
 .settings/
 out/
 bin/
-
-# Eclipse
 eclipse/
 
-# Minecraft
+# Minecraft / NeoForge run data
 run/
-logs/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Local files
-*.local
+runs/
+run-data/
 
 # Dependency JARs (add your own)
 libs/
+
+# CurseForge description (maintained outside git)
+CURSEFORGE.md
+
+# Local progress notes (maintained outside git)
+fortschritt.md
+
+# Local files
+*.local
