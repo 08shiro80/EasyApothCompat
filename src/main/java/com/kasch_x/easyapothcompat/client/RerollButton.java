@@ -1,6 +1,7 @@
 package com.kasch_x.easyapothcompat.client;
 
 import com.kasch_x.easyapothcompat.EasyApothConfig;
+import com.kasch_x.easyapothcompat.ExperienceUtil;
 import dev.shadowsoffire.apothic_enchanting.table.ApothEnchantmentMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -85,7 +86,7 @@ public class RerollButton extends ImageButton {
         int xpCost = EasyApothConfig.REROLL_XP_COST.get();
         if (lapisCost > 0 && this.menu.getSlot(1).getItem().getCount() < lapisCost) return false;
         if (xpCost > 0) {
-            int available = EasyApothConfig.REROLL_TAKES_LEVELS.get() ? player.experienceLevel : getTotalXp(player);
+            int available = EasyApothConfig.REROLL_TAKES_LEVELS.get() ? player.experienceLevel : ExperienceUtil.getTotalXp(player);
             if (available < xpCost) return false;
         }
         return true;
@@ -109,13 +110,5 @@ public class RerollButton extends ImageButton {
     private void blit(GuiGraphicsExtractor guiGraphics, WidgetSprites widgetSprites, int x, int y, int width, int height) {
         Identifier sprite = widgetSprites.get(this.isActive(), this.isHoveredOrFocused());
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height);
-    }
-
-    private static int getTotalXp(Player player) {
-        int level = player.experienceLevel;
-        int fromLevels = level < 17 ? level * level + 6 * level
-                : level < 32 ? (int) (2.5F * level * level - 40.5F * level + 360)
-                : (int) (4.5F * level * level - 162.5F * level + 2220);
-        return fromLevels + (int) (player.getXpNeededForNextLevel() * player.experienceProgress);
     }
 }

@@ -58,6 +58,7 @@ public class EasyApothCompat {
             if (!(world.getBlockEntity(pos) instanceof EnchantingTableBlockEntity be)) return;
             ItemStack stored = be.getData(EacAttachments.STORED_ITEM.get());
             if (stored.isEmpty()) return;
+            if (!menu.enchantSlots.getItem(0).isEmpty()) return;
             be.setData(EacAttachments.STORED_ITEM.get(), ItemStack.EMPTY);
             menu.enchantSlots.setItem(0, stored.copy());
             be.setChanged();
